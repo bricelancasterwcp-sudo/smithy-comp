@@ -4,6 +4,11 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+if [ $# -gt 0 ] && [ "$1" != "--dry-run" ]; then
+  echo "usage: scripts/sync-upstream.sh [--dry-run]" >&2
+  exit 1
+fi
+
 [ "$(git branch --show-current)" = "smithy" ] || { echo "ERROR: run on the smithy branch" >&2; exit 1; }
 git diff --quiet && git diff --cached --quiet || { echo "ERROR: working tree not clean" >&2; exit 1; }
 
@@ -17,6 +22,8 @@ if [ "$current_base" = "$latest_tag" ]; then
   exit 0
 fi
 
+git rev-parse -q --verify "$latest_tag^{commit}" >/dev/null || { echo "ERROR: tag $latest_tag not present locally after fetch" >&2; exit 1; }
+
 echo "Rebase plan: $current_base -> $latest_tag" \
   "($(git rev-list --count "$current_base".."$latest_tag") upstream commits)"
 if [ "${1:-}" = "--dry-run" ]; then
@@ -24,7 +31,7 @@ if [ "${1:-}" = "--dry-run" ]; then
   exit 0
 fi
 
-git rebase --onto "$latest_tag" "$current_base" smithy
+git rebase --onto "$latest_tag" "$current_base" smithy || { echo "ERROR: rebase conflict — resolve, run 'git rebase --continue', then manually update .smithy-base to $latest_tag, commit, and re-run build+tests before pushing" >&2; exit 1; }
 echo "$latest_tag" > .smithy-base
 git add .smithy-base
 git commit -m "chore: rebase smithy delta onto $latest_tag"
