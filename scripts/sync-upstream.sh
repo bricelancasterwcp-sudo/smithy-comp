@@ -5,11 +5,12 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 [ "$(git branch --show-current)" = "smithy" ] || { echo "ERROR: run on the smithy branch" >&2; exit 1; }
-git diff --quiet || { echo "ERROR: working tree not clean" >&2; exit 1; }
+git diff --quiet && git diff --cached --quiet || { echo "ERROR: working tree not clean" >&2; exit 1; }
 
 git fetch upstream --tags --quiet
 current_base=$(<.smithy-base)
-latest_tag=$(git tag --list 'v*' --sort=-version:refname | head -1)
+latest_tag=$(gh api repos/niri-wm/niri/releases/latest --jq .tag_name) || { echo "ERROR: failed to query latest release from GitHub" >&2; exit 1; }
+[ -n "$latest_tag" ] || { echo "ERROR: latest release tag is empty" >&2; exit 1; }
 
 if [ "$current_base" = "$latest_tag" ]; then
   echo "Already based on $current_base — nothing to do."
