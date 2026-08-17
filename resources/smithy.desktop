@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Smithy
+Comment=bloomery desktop (niri fork)
+Exec=niri-session
+Type=Application
+DesktopNames=niri
