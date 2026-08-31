@@ -15,6 +15,37 @@ snapshot/restore hooks, extended event stream. S1 delta: additive files
 only, zero upstream-source modifications, no renames — smithy identity is
 `resources/smithy.desktop` `Name=` only.
 
+### The thin-fork law is load-bearing for licensing, not just rebase burden
+
+Do not relax it for convenience. niri is **GPL-3.0-or-later** and this fork
+inherits that; it cannot be relicensed, because upstream's copyright is not
+ours. bloomery is AGPL-3.0-only plus a commercial option
+(`LICENSING.md` there). Keeping the delta at "only what niri's IPC cannot
+provide", with everything else in `smithy-shell` on the bloomery side,
+is what keeps the two separate works rather than one combined GPL work.
+The boundary is **IPC, never linking**.
+
+Two consequences worth stating plainly:
+
+- **smithy is an optional userland, distributed separately.** Shipping it
+  alongside a bloomery appliance is *aggregation* — GPL-3 section 5's final
+  paragraph says a GPL work stored beside other works on a distribution
+  medium does not pull those works under the GPL. Aggregation stays safe as
+  long as nothing links.
+- **Anything that does link this compositor is GPL-3 permanently**,
+  regardless of what bloomery licence a downstream party holds. AGPL-3
+  section 13 permits combining AGPL and GPL-3 work, so such a combination
+  is legal to distribute — but each half keeps its own licence, and the
+  niri half is not ours to relicense. So a linked smithy can never sit
+  inside a proprietary bundle.
+
+If smithy ever needs to be *inside* a closed product, the fork is the wrong
+base and the permissive path is one layer down: niri is built on
+[Smithay](https://github.com/Smithay/smithay) (MIT), and this fork's own
+root commit (`Init from smallvil`) derives from Smithay's example
+compositor. That is a re-implementation of niri's ~93k lines, so it is a
+decision to make with a concrete reason in hand, never speculatively.
+
 ## Branch and rebase discipline
 
 - `smithy` = the delta branch, based on the upstream release tag recorded
